@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dự án - Hệ thống AI</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .form-container { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 800px; margin: 0 auto; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: bold; }
+        .form-group input { width: 100%; padding: 0.8rem; border: 1px solid #ccc; border-radius: 5px; }
+        .result-box { margin-top: 2rem; padding: 1.5rem; background: #e8f5e9; border-left: 5px solid #4caf50; border-radius: 5px; display: none; }
+        .error-box { background: #ffebee; border-left: 5px solid #f44336; }
+        #result-content { white-space: pre-wrap; word-wrap: break-word; max-height: 400px; overflow-y: auto; background: #f8f9fa; padding: 1rem; border-radius: 8px; border: 1px solid #dee2e6; }
+        #form-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 768px) {
+            #form-fields {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1 id="project-title">Đang tải...</h1>
+        <a href="/" style="display: inline-block; padding: 0.5rem 1rem; background: white; color: #1e3a8a; border-radius: 5px; text-decoration: none; font-weight: bold; margin-top: 1rem;">&larr; Quay lại trang chủ</a>
+    </header>
+
+    <main>
+        <div class="form-container">
+            <form id="predict-form">
+                <div id="form-fields"></div>
+                <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Dự đoán</button>
+            </form>
+            <div id="result" class="result-box">
+                <h3>Kết quả:</h3>
+                <pre id="result-content"></pre>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const projectId = window.location.pathname.split('/').pop();
+        const form = document.getElementById('predict-form');
+        const formFields = document.getElementById('form-fields');
+        const resultBox = document.getElementById('result');
+        const resultContent = document.getElementById('result-content');
+        const projectTitle = document.getElementById('project-title');
+
+        const projectConfig = {
+            'da1': {
+                title: 'Dự án 1: Phân loại hoa Iris',
+                api: '/api/da1/predict',
+                method: 'POST',
+                fields: [
+                    { name: 'sepal_length', label: 'Chiều dài đài hoa (cm)', type: 'number', step: '0.1', value: 5.1 },
+                    { name: 'sepal_width', label: 'Chiều rộng đài hoa (cm)', type: 'number', step: '0.1', value: 3.5 },
+                    { name: 'petal_length', label: 'Chiều dài cánh hoa (cm)', type: 'number', step: '0.1', value: 1.4 },
+                    { name: 'petal_width', label: 'Chiều rộng cánh hoa (cm)', type: 'number', step: '0.1', value: 0.2 }
+                ]
+            },
+            'da2': {
+                title: 'Dự án 2: Chẩn đoán Ung thư Vú',
+                api: '/api/da2/predict',
+                method: 'POST',
+                fields: [
+                    { name: 'mean_radius', label: 'Bán kính trung bình', type: 'number', step: '0.01', value: 17.99 },
+                    { name: 'mean_texture', label: 'Kết cấu trung bình', type: 'number', step: '0.01', value: 10.38 },
+                    { name: 'mean_perimeter', label: 'Chu vi trung bình', type: 'number', step: '0.1', value: 122.8 },
+                    { name: 'mean_area', label: 'Diện tích trung bình', type: 'number', step: '1', value: 1001.0 },
+                    { name: 'mean_smoothness', label: 'Độ mịn trung bình', type: 'number', step: '0.0001', value: 0.1184 },
+                    { name: 'mean_compactness', label: 'Độ đặc trung bình', type: 'number', step: '0.0001', value: 0.2776 },
+                    { name: 'mean_concavity', label: 'Độ lõm trung bình', type: 'number', step: '0.0001', value: 0.3001 },
+                    { name: 'mean_concave_points', label: 'Điểm lõm trung bình', type: 'number', step: '0.0001', value: 0.1471 },
+                    { name: 'mean_symmetry', label: 'Đối xứng trung bình', type: 'number', step: '0.0001', value: 0.2419 },
+                    { name: 'mean_fractal_dimension', label: 'Chiều fractal trung bình', type: 'number', step: '0.0001', value: 0.07871 },
+                    { name: 'radius_error', label: 'Sai số bán kính', type: 'number', step: '0.001', value: 1.095 },
+                    { name: 'texture_error', label: 'Sai số kết cấu', type: 'number', step: '0.001', value: 0.9053 },
+                    { name: 'perimeter_error', label: 'Sai số chu vi', type: 'number', step: '0.001', value: 8.589 },
+                    { name: 'area_error', label: 'Sai số diện tích', type: 'number', step: '0.1', value: 153.4 },
+                    { name: 'smoothness_error', label: 'Sai số độ mịn', type: 'number', step: '0.00001', value: 0.006399 },
+                    { name: 'compactness_error', label: 'Sai số độ đặc', type: 'number', step: '0.00001', value: 0.04904 },
+                    { name: 'concavity_error', label: 'Sai số độ lõm', type: 'number', step: '0.00001', value: 0.05373 },
+                    { name: 'concave_points_error', label: 'Sai số điểm lõm', type: 'number', step: '0.00001', value: 0.01587 },
+                    { name: 'symmetry_error', label: 'Sai số đối xứng', type: 'number', step: '0.00001', value: 0.03003 },
+                    { name: 'fractal_dimension_error', label: 'Sai số fractal', type: 'number', step: '0.00001', value: 0.006193 },
+                    { name: 'worst_radius', label: 'Bán kính lớn nhất', type: 'number', step: '0.01', value: 25.38 },
+                    { name: 'worst_texture', label: 'Kết cấu lớn nhất', type: 'number', step: '0.01', value: 17.33 },
+                    { name: 'worst_perimeter', label: 'Chu vi lớn nhất', type: 'number', step: '0.1', value: 184.6 },
+                    { name: 'worst_area', label: 'Diện tích lớn nhất', type: 'number', step: '1', value: 2019.0 },
+                    { name: 'worst_smoothness', label: 'Độ mịn lớn nhất', type: 'number', step: '0.0001', value: 0.1622 },
+                    { name: 'worst_compactness', label: 'Độ đặc lớn nhất', type: 'number', step: '0.0001', value: 0.6656 },
+                    { name: 'worst_concavity', label: 'Độ lõm lớn nhất', type: 'number', step: '0.0001', value: 0.7119 },
+                    { name: 'worst_concave_points', label: 'Điểm lõm lớn nhất', type: 'number', step: '0.0001', value: 0.2654 },
+                    { name: 'worst_symmetry', label: 'Đối xứng lớn nhất', type: 'number', step: '0.0001', value: 0.4601 },
+                    { name: 'worst_fractal_dimension', label: 'Fractal lớn nhất', type: 'number', step: '0.0001', value: 0.1189 }
+                ]
+            },
+            'da3': {
+                title: 'Dự án 3: Dự báo Chất lượng Không khí',
+                api: '/api/da3/forecast',
+                method: 'GET',
+                fields: [] 
+            },
+            'da4': {
+                title: 'Dự án 4: Gợi ý Phim',
+                api: '/api/da4/recommend',
+                method: 'GET',
+                fields: [
+                    { name: 'movie_id', label: 'Nhập ID Phim (ví dụ: 1)', type: 'number', value: 1 }
+                ]
+            }
+        };
+
+        const config = projectConfig[projectId];
+        if (config) {
+            projectTitle.innerText = config.title;
+            
+            config.fields.forEach(field => {
+                const group = document.createElement('div');
+                group.className = 'form-group';
+                group.innerHTML = `
+                    <label>${field.label}</label>
+                    <input type="${field.type}" name="${field.name}" step="${field.step || ''}" value="${field.value || ''}" required>
+                `;
+                formFields.appendChild(group);
+            });
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                resultBox.style.display = 'none';
+                resultBox.classList.remove('error-box');
+
+                const formData = new FormData(form);
+                let url = config.api;
+                // Lấy token từ localStorage
+                const token = localStorage.getItem('access_token');
+
+                // Cấu hình options cho fetch, thêm Authorization header
+                let options = { 
+                    method: config.method, 
+                    headers: {
+                        'Authorization': `Bearer ${token}` // Thêm dòng này để gửi token
+                    } 
+                };
+
+                if (projectId === 'da1' || projectId === 'da2') {
+                    const data = {};
+                    formData.forEach((value, key) => data[key] = parseFloat(value));
+                    options.headers['Content-Type'] = 'application/json';
+                    options.body = JSON.stringify(data);
+                } else if (projectId === 'da4') {
+                    const movieId = formData.get('movie_id');
+                    url = `${config.api}/${movieId}`;
+                }
+
+                try {
+                    const response = await fetch(url, options);
+                    const data = await response.json();
+                    
+                    resultBox.style.display = 'block';
+                    if (response.ok) {
+                        if (projectId === 'da1') {
+                            let flower = data.data.flower_info;
+                            resultContent.innerHTML = `
+                                <div style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                    <h4 style="color: #1e3a8a; margin-bottom: 10px;">Dự đoán: ${data.data.species.toUpperCase()}</h4>
+                                    <img src="${flower.img}" alt="${data.data.species}" style="max-width: 200px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                                    <p style="color: #555; text-align: center;">${flower.desc}</p>
+                                </div>
+                            `;
+                        } else if (projectId === 'da2') {
+                            let resultText = data.data.result;
+                            let color = resultText.includes("Malignant") ? "#f44336" : "#4caf50";
+                            let icon = resultText.includes("Malignant") ? "⚠️" : "✅";
+                            resultContent.innerHTML = `<div style="text-align: center; padding: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                                <span style="font-size: 3rem; margin-bottom: 10px;">${icon}</span>
+                                <span style="color: ${color}; font-weight: bold; font-size: 1.5rem;">${resultText}</span>
+                            </div>`;
+                        } else if (projectId === 'da3') {
+                            let points = data.data.points;
+                            let tableHTML = `<table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                                <tr style="background: #1e3a8a; color: white;">
+                                    <th style="padding: 8px; border: 1px solid #ddd;">Trạm</th>
+                                    <th style="padding: 8px; border: 1px solid #ddd;">Thời gian</th>
+                                    <th style="padding: 8px; border: 1px solid #ddd;">PM2.5 dự báo</th>
+                                </tr>`;
+                            points.forEach(p => {
+                                tableHTML += `<tr>
+                                    <td style="padding: 8px; border: 1px solid #ddd;">${p.station}</td>
+                                    <td style="padding: 8px; border: 1px solid #ddd;">${p.source_datetime}</td>
+                                    <td style="padding: 8px; border: 1px solid #ddd; color: #f44336; font-weight: bold;">${p.predicted_pm25.toFixed(2)}</td>
+                                </tr>`;
+                            });
+                            tableHTML += `</table>`;
+                            resultContent.innerHTML = tableHTML;
+                        } else if (projectId === 'da4') {
+                            let movies = data.data.recommendations;
+                            let text = `<h4 style="color: #1e3a8a;">Phim gốc: ${data.data.movie_title}</h4><ul style="margin-top: 10px; padding-left: 20px;">`;
+                            movies.forEach((m, i) => {
+                                text += `<li style="margin-bottom: 8px;">${i+1}. <strong>${m.title}</strong> <span style="color: #f59e0b;">(Rating: ${m.average_rating})</span></li>`;
+                            });
+                            text += `</ul>`;
+                            resultContent.innerHTML = text;
+                        } else {
+                            resultContent.innerText = JSON.stringify(data.data, null, 2);
+                        }
+                    } else {
+                        resultBox.classList.add('error-box');
+                        resultContent.innerText = "Lỗi: " + JSON.stringify(data.detail || data, null, 2);
+                    }
+                } catch (err) {
+                    resultBox.style.display = 'block';
+                    resultBox.classList.add('error-box');
+                    resultContent.innerText = "Lỗi kết nối: " + err.message;
+                }
+            });
+        } else {
+            projectTitle.innerText = "Không tìm thấy dự án!";
+        }
+    </script>
+</body>
+</html>

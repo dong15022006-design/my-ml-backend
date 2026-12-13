@@ -1,0 +1,217 @@
+/* Import font chữ hiện đại từ Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'Inter', sans-serif; 
+}
+
+body { 
+    background-color: #f0f4f8; 
+    color: #1f2937; 
+    line-height: 1.6; 
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Phần Header */
+header { 
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); 
+    color: white; 
+    text-align: center; 
+    padding: 5rem 2rem; 
+    border-bottom-left-radius: 50% 20px;
+    border-bottom-right-radius: 50% 20px;
+    box-shadow: 0 10px 30px rgba(30, 58, 138, 0.2);
+    position: relative;
+    overflow: hidden;
+    position: relative; /* Đảm bảo nó là gốc tọa độ cho các phần tử con */
+    z-index: 10; /* Đảm bảo header nằm trên cùng */
+}
+
+header a {
+    position: relative;
+    z-index: 20; /* Đảm bảo nút bấm nằm trên hiệu ứng nền */
+    pointer-events: auto !important; /* Ép buộc nhận sự kiện click */
+}
+
+/* Hiệu ứng nền header (tùy chọn) */
+header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+header h1 { 
+    font-size: 3rem; 
+    font-weight: 700;
+    margin-bottom: 0.5rem; 
+    position: relative;
+    z-index: 1;
+    letter-spacing: -0.5px;
+}
+
+header p { 
+    font-size: 1.1rem; 
+    color: #e0e7ff;
+    position: relative;
+    z-index: 1;
+    font-weight: 300;
+}
+
+/* Phần Main */
+main { 
+    max-width: 1200px; 
+    margin: 4rem auto; 
+    padding: 0 2rem; 
+}
+
+h2 { 
+    text-align: center; 
+    margin-bottom: 3rem; 
+    color: #1e3a8a; 
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+/* Lưới dự án */
+.project-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+    gap: 2rem; 
+}
+
+/* Thẻ dự án (Card) */
+.card { 
+    background: white; 
+    border-radius: 16px; 
+    padding: 2.5rem 2rem; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 10px 15px rgba(0,0,0,0.03); 
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+    display: flex; 
+    flex-direction: column; 
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+}
+
+/* Hiệu ứng hover cho card */
+.card:hover { 
+    transform: translateY(-10px); 
+    box-shadow: 0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04);
+    border-color: #3b82f6;
+}
+
+.card h3 { 
+    color: #1e3a8a; 
+    margin-bottom: 1rem; 
+    font-size: 1.3rem; 
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Icon giả lập (bạn có thể thay bằng SVG sau) */
+.card h3::before {
+    content: '📊';
+    font-size: 1.5rem;
+}
+.card:nth-child(2) h3::before { content: '🩺'; }
+.card:nth-child(3) h3::before { content: '🌤️'; }
+.card:nth-child(4) h3::before { content: '🎬'; }
+
+.card p { 
+    flex-grow: 1; 
+    margin-bottom: 1.5rem; 
+    color: #4b5563; 
+    font-size: 0.95rem;
+}
+
+/* Nút bấm */
+.btn { 
+    display: inline-block; 
+    background: #1e3a8a; 
+    color: white; 
+    padding: 0.8rem 1.5rem; 
+    text-decoration: none; 
+    border-radius: 8px; 
+    text-align: center; 
+    font-weight: 600;
+    transition: background 0.3s, transform 0.2s; 
+}
+
+.btn:hover { 
+    background: #1e40af; 
+    transform: scale(1.02);
+}
+
+/* Footer */
+footer { 
+    text-align: center; 
+    padding: 2rem; 
+    background: #111827; 
+    color: #9ca3af; 
+    margin-top: 4rem; 
+    font-size: 0.9rem;
+}
+
+/* Sửa lỗi tràn khung kết quả */
+#result-content {
+    white-space: pre-wrap;       /* Tự động xuống dòng khi hết chỗ */
+    word-wrap: break-word;       /* Ngắt từ dài nếu cần */
+    max-height: 400px;           /* Giới hạn chiều cao */
+    overflow-y: auto;            /* Thêm thanh cuộn dọc nếu nội dung quá dài */
+    background: #f8f9fa;         /* Màu nền nhẹ */
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
+
+/* --- CHẾ ĐỘ TỐI (DARK MODE) --- */
+body.dark-mode {
+    background-color: #111827;
+    color: #e5e7eb;
+}
+
+body.dark-mode header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+}
+
+body.dark-mode .card {
+    background-color: #1f2937;
+    border-color: #374151;
+    color: #e5e7eb;
+}
+
+body.dark-mode .card h3 {
+    color: #60a5fa;
+}
+
+body.dark-mode .card p {
+    color: #9ca3af;
+}
+
+body.dark-mode h2 {
+    color: #60a5fa;
+}
+
+body.dark-mode footer {
+    background-color: #0f172a;
+    color: #6b7280;
+}
+
+body.dark-mode #theme-toggle {
+    background: rgba(0,0,0,0.3);
+}

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - Hệ thống AI</title>
+    <style>
+        /* Copy toàn bộ CSS từ file login.html vào đây (để đồng bộ giao diện) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        :root { --bg-color: #f0f4f8; --card-bg: rgba(255, 255, 255, 0.9); --text-color: #1f2937; --input-bg: #ffffff; --input-border: #d1d5db; --primary-color: #3b82f6; --primary-hover: #2563eb; }
+        body.dark-mode { --bg-color: #0f172a; --card-bg: rgba(30, 41, 59, 0.9); --text-color: #f8fafc; --input-bg: #1e293b; --input-border: #334155; --primary-color: #60a5fa; --primary-hover: #3b82f6; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-color); color: var(--text-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; transition: background 0.3s, color 0.3s; position: relative; overflow: hidden; }
+        body::before { content: ''; position: absolute; width: 300px; height: 300px; background: var(--primary-color); border-radius: 50%; filter: blur(100px); top: -100px; left: -100px; opacity: 0.3; z-index: -1; animation: float 6s ease-in-out infinite; }
+        body::after { content: ''; position: absolute; width: 400px; height: 400px; background: #8b5cf6; border-radius: 50%; filter: blur(120px); bottom: -150px; right: -100px; opacity: 0.2; z-index: -1; animation: float 8s ease-in-out infinite reverse; }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(20px); } 100% { transform: translateY(0px); } }
+        .auth-container { background: var(--card-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); padding: 2.5rem; border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); width: 100%; max-width: 420px; position: relative; z-index: 10; transition: background 0.3s, border 0.3s; }
+        .auth-container h2 { text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 1.5rem; background: linear-gradient(to right, var(--primary-color), #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem; }
+        .form-group input { width: 100%; padding: 0.8rem 1rem; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 10px; color: var(--text-color); font-size: 1rem; transition: all 0.2s; }
+        .form-group input:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .btn-auth { width: 100%; padding: 0.9rem; background: linear-gradient(to right, var(--primary-color), #8b5cf6); color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; margin-top: 1rem; }
+        .btn-auth:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.4); }
+        .message { text-align: center; margin-top: 1rem; font-weight: 600; font-size: 0.9rem; }
+        .link-text { display: block; text-align: center; margin-top: 1rem; color: var(--primary-color); text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: color 0.2s; }
+        .link-text:hover { color: var(--primary-hover); }
+        .theme-toggle { position: absolute; top: 20px; right: 20px; background: var(--card-bg); border: 1px solid var(--input-border); border-radius: 50%; width: 40px; height: 40px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; z-index: 20; transition: all 0.3s; }
+        .theme-toggle:hover { background: var(--input-bg); }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" id="theme-toggle">🌙</button>
+
+    <div class="auth-container">
+        <h2>Đăng ký Tài khoản</h2>
+        <form id="register-form">
+            <div class="form-group">
+                <label>Tên tài khoản</label>
+                <input type="text" id="username" required placeholder="Nhập tên tài khoản...">
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" id="password" required placeholder="Nhập mật khẩu...">
+            </div>
+            <div class="form-group">
+                <label>Nhập lại mật khẩu</label>
+                <input type="password" id="confirm-password" required placeholder="Nhập lại mật khẩu...">
+            </div>
+            <button type="submit" class="btn-auth">Đăng ký</button>
+        </form>
+        <p id="message" class="message"></p>
+        <a href="/login" class="link-text">Đã có tài khoản? Đăng nhập ngay</a>
+    </div>
+
+    <script>
+        // Logic Dark Mode
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'dark') { body.classList.add('dark-mode'); themeToggle.innerText = '☀️'; }
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            themeToggle.innerText = body.classList.contains('dark-mode') ? '☀️' : '🌙';
+            localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+        });
+
+        // Logic Đăng ký
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const messageEl = document.getElementById('message');
+
+            if (password !== confirmPassword) {
+                messageEl.innerText = "Lỗi: Mật khẩu nhập lại không khớp!";
+                messageEl.style.color = "#ef4444";
+                return;
+            }
+
+            messageEl.innerText = "Đang xử lý...";
+            messageEl.style.color = "#f59e0b";
+
+            const fakeEmail = `${username}@gmail.com`;
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: fakeEmail, password: password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    messageEl.innerText = "Đăng ký thành công! Đang chuyển sang đăng nhập...";
+                    messageEl.style.color = "#10b981";
+                    setTimeout(() => { window.location.href = '/login'; }, 1500);
+                } else {
+                    messageEl.innerText = "Lỗi: " + (data.detail || "Đăng ký thất bại");
+                    messageEl.style.color = "#ef4444";
+                }
+            } catch (err) {
+                messageEl.innerText = "Lỗi kết nối: " + err.message;
+                messageEl.style.color = "#ef4444";
+            }
+        });
+    </script>
+</body>
+</html>

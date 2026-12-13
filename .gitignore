@@ -1,0 +1,15 @@
+# Môi trường ảo
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# File bảo mật (TUYỆT ĐỐI KHÔNG ĐƯA LÊN GITHUB)
+.env
+*.db
+*.sqlite3
+
+# File system
+.DS_Store
+Thumbs.db

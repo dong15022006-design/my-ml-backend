@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+asyncpg
+supabase
+pybreaker
+python-dotenv

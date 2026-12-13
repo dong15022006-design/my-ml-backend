@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống AI Trung tâm - Giang Đông</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <script>
+        // Kiểm tra xem đã đăng nhập chưa, nếu chưa thì đá về trang /login
+        if (!localStorage.getItem('access_token')) {
+            window.location.href = '/login';
+        }
+    </script>
+    <header>
+        <!-- Nút Đăng nhập (Chuyển thành Link đến trang /login) -->
+        <a href="/login" style="position: absolute; top: 20px; right: 80px; background: rgba(255,255,255,0.2); border: none; border-radius: 20px; padding: 10px 20px; cursor: pointer; color: white; font-weight: bold; font-size: 1rem; text-decoration: none;">
+            Đăng nhập
+        </a>
+
+        <!-- Nút chuyển đổi Sáng/Tối -->
+        <button id="theme-toggle" style="position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; transition: all 0.3s;">
+            🌙
+        </button>
+        
+        <h1>Xin chào, tôi là Giang Đông</h1>
+        <p>Sinh viên Khoa học Dữ liệu - Trường Đại học Sư phạm - Đại học Đà Nẵng</p>
+    </header>
+
+    <main>
+        <h2>Các dự án Học máy của tôi</h2>
+        <div class="project-grid">
+            <div class="card">
+                <h3>Dự án 1: Phân loại hoa Iris</h3>
+                <p>Sử dụng mô hình SVM để phân loại 3 loài hoa Iris dựa trên 4 đặc trưng hình học.</p>
+                <a href="/project/da1" class="btn">Khám phá ngay</a>
+            </div>
+            <div class="card">
+                <h3>Dự án 2: Chẩn đoán Ung thư Vú</h3>
+                <p>Dự đoán khối u lành tính hay ác tính dựa trên 30 đặc trưng tế bào.</p>
+                <a href="/project/da2" class="btn">Khám phá ngay</a>
+            </div>
+            <div class="card">
+                <h3>Dự án 3: Dự báo Chất lượng Không khí</h3>
+                <p>Dự báo nồng độ bụi mịn PM2.5 tại các trạm quan trắc theo thời gian thực.</p>
+                <a href="/project/da3" class="btn">Khám phá ngay</a>
+            </div>
+            <div class="card">
+                <h3>Dự án 4: Gợi ý Phim (MovieMatch)</h3>
+                <p>Hệ thống gợi ý phim dựa trên sở thích và đánh giá của người dùng.</p>
+                <a href="/project/da4" class="btn">Khám phá ngay</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Giang Đông. Hệ thống được xây dựng với FastAPI, Supabase & Microservices.</p>
+    </footer>
+
+    <script>
+        // --- LOGIC CHUYỂN ĐỔI SÁNG/TỐI ---
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'dark') {
+            body.classList.add('dark-mode');
+            themeToggle.innerText = '☀️';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            if (body.classList.contains('dark-mode')) {
+                themeToggle.innerText = '☀️';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeToggle.innerText = '🌙';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+    </script>
+</body>
+</html>
