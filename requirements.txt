@@ -4,3 +4,4 @@ asyncpg
 supabase
 pybreaker
 python-dotenv
+jinja2
