@@ -5,3 +5,8 @@ supabase
 pybreaker
 python-dotenv
 jinja2
+joblib
+numpy
+pandas
+scikit-learn
+pyarrow
