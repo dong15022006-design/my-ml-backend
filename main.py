@@ -1,8 +1,6 @@
 from fastapi import FastAPI, HTTPException
 import pybreaker
-import asyncpg
 import os
-import httpx
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from fastapi.staticfiles import StaticFiles
@@ -15,16 +13,19 @@ from typing import Optional
 from fastapi.security import HTTPBearer
 from fastapi.openapi.utils import get_openapi
 
+# Import các module xử lý trực tiếp
+from modules import da1, da2, da3, da4
+
 # Load biến môi trường từ file .env
 load_dotenv()
 
-# Khởi tạo app với cấu hình giữ token khi tải lại trang
+# Khởi tạo app
 app = FastAPI(
     title="He thong API ML - Chong sap Module",
     swagger_ui_parameters={"persistAuthorization": True}
 )
 
-# Hàm custom_openapi để thêm nút Authorize vào Swagger
+# Cấu hình Swagger Authorize
 def custom_openapi():
     if app.openapi_schema:
         return app.openapi_schema
@@ -44,7 +45,6 @@ def custom_openapi():
     for path in openapi_schema["paths"].values():
         for method in path.values():
             method["security"] = [{"BearerAuth": []}]
-            
     app.openapi_schema = openapi_schema
     return app.openapi_schema
 
@@ -54,10 +54,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
 
-# Lấy thông tin Database
-DATABASE_URL = os.getenv("DATABASE_URL")
-
-# --- CẤU HÌNH SUPABASE AUTH ---
+# Cấu hình Supabase Auth
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
 
@@ -66,23 +63,13 @@ if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_SECRET_KEY)
 
-# --- LẤY URL CỦA 4 DỰ ÁN CON TỪ BIẾN MÔI TRƯỜNG ---
-# (Mặc định là localhost nếu chưa có biến môi trường)
-DA1_URL = os.getenv("DA1_URL", "http://127.0.0.1:8001")
-DA2_URL = os.getenv("DA2_URL", "http://127.0.0.1:8002")
-DA3_URL = os.getenv("DA3_URL", "http://127.0.0.1:8003")
-DA4_URL = os.getenv("DA4_URL", "http://127.0.0.1:8004")
-
-# Hàm kiểm tra token hợp lệ
+# Hàm kiểm tra token
 async def verify_token(authorization: Optional[str] = Header(None)):
     if not authorization:
         raise HTTPException(status_code=401, detail="Chưa đăng nhập. Vui lòng đăng nhập để tiếp tục.")
-    
     if not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Token không hợp lệ.")
-    
     token = authorization.split(" ")[1]
-    
     try:
         user = supabase.auth.get_user(token)
         if not user:
@@ -91,16 +78,13 @@ async def verify_token(authorization: Optional[str] = Header(None)):
     except Exception as e:
         raise HTTPException(status_code=401, detail=f"Lỗi xác thực: {str(e)}")
 
-# --- CẤU HÌNH CIRCUIT BREAKER ---
+# Cấu hình Circuit Breaker
 breaker_da1 = pybreaker.CircuitBreaker(fail_max=3, reset_timeout=30)
 breaker_da2 = pybreaker.CircuitBreaker(fail_max=3, reset_timeout=30)
 breaker_da3 = pybreaker.CircuitBreaker(fail_max=3, reset_timeout=30)
 breaker_da4 = pybreaker.CircuitBreaker(fail_max=3, reset_timeout=30)
 
-async def get_db_connection():
-    return await asyncpg.connect(DATABASE_URL)
-
-# --- ĐỊNH NGHĨA DỮ LIỆU ĐẦU VÀO ---
+# Định nghĩa dữ liệu đầu vào
 class IrisInput(BaseModel):
     sepal_length: float
     sepal_width: float
@@ -139,110 +123,75 @@ class CancerInput(BaseModel):
     worst_symmetry: float
     worst_fractal_dimension: float
 
-# --- API CHO DỰ ÁN DA1 ---
+# --- API GỌI TRỰC TIẾP CÁC MODULE ---
+
 @app.post("/api/da1/predict")
 async def predict_da1(data: IrisInput, user: dict = Depends(verify_token)):
     try:
         @breaker_da1
         async def run_model():
-            async with httpx.AsyncClient() as client:
-                response = await client.post(
-                    f"{DA1_URL}/api/predict", 
-                    json=data.model_dump()
-                )
-                response.raise_for_status()
-                return response.json()
-        
+            return da1.predict(data.model_dump())
         result = await run_model()
         return {"status": "success", "module": "DA1", "data": result}
     except pybreaker.CircuitBreakerError:
-        raise HTTPException(status_code=503, detail="Module DA1 đang bảo trì (Circuit Breaker Open)")
-    except httpx.RequestError:
-        raise HTTPException(status_code=500, detail="Không thể kết nối đến Dự án 1")
+        raise HTTPException(status_code=503, detail="Module DA1 đang bảo trì")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-# --- API CHO DỰ ÁN DA2 ---
 @app.post("/api/da2/predict")
 async def predict_da2(data: CancerInput, user: dict = Depends(verify_token)):
     try:
         @breaker_da2
         async def run_model():
-            async with httpx.AsyncClient() as client:
-                response = await client.post(
-                    f"{DA2_URL}/api/predict", 
-                    json=data.model_dump()
-                )
-                response.raise_for_status()
-                return response.json()
-        
+            return da2.predict(data.model_dump())
         result = await run_model()
         return {"status": "success", "module": "DA2", "data": result}
     except pybreaker.CircuitBreakerError:
         raise HTTPException(status_code=503, detail="Module DA2 đang bảo trì")
-    except httpx.RequestError:
-        raise HTTPException(status_code=500, detail="Không thể kết nối đến Dự án 2")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-# --- API CHO DỰ ÁN DA3 ---
 @app.get("/api/da3/forecast")
 async def forecast_da3(user: dict = Depends(verify_token)):
     try:
         @breaker_da3
         async def run_model():
-            async with httpx.AsyncClient() as client:
-                response = await client.get(f"{DA3_URL}/api/v1/forecast")
-                response.raise_for_status()
-                return response.json()
-        
+            return da3.predict()
         result = await run_model()
         return {"status": "success", "module": "DA3", "data": result}
     except pybreaker.CircuitBreakerError:
         raise HTTPException(status_code=503, detail="Module DA3 đang bảo trì")
-    except httpx.RequestError:
-        raise HTTPException(status_code=500, detail="Không thể kết nối đến Dự án 3")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-# --- API CHO DỰ ÁN DA4 ---
 @app.get("/api/da4/recommend/{movie_id}")
 async def recommend_da4(movie_id: int, top_n: int = 5, user: dict = Depends(verify_token)):
     try:
         @breaker_da4
         async def run_model():
-            async with httpx.AsyncClient() as client:
-                response = await client.get(
-                    f"{DA4_URL}/api/recommend/{movie_id}?top_n={top_n}"
-                )
-                response.raise_for_status()
-                return response.json()
-        
+            result = da4.predict(movie_id, top_n)
+            if result is None:
+                raise HTTPException(status_code=404, detail="Không tìm thấy phim")
+            return result
         result = await run_model()
         return {"status": "success", "module": "DA4", "data": result}
     except pybreaker.CircuitBreakerError:
         raise HTTPException(status_code=503, detail="Module DA4 đang bảo trì")
-    except httpx.RequestError:
-        raise HTTPException(status_code=500, detail="Không thể kết nối đến Dự án 4")
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-# --- ROUTE GIAO DIỆN WEB PORTAL ---
+# --- ROUTE GIAO DIỆN ---
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     return templates.TemplateResponse(request=request, name="index.html")
 
 @app.get("/project/{project_id}", response_class=HTMLResponse)
 async def project_page(request: Request, project_id: str):
-    return templates.TemplateResponse(
-        request=request, 
-        name="project.html", 
-        context={"project_id": project_id}
-    )
+    return templates.TemplateResponse(request=request, name="project.html", context={"project_id": project_id})
 
-# ==========================================
-# API ĐĂNG NHẬP (SSO) & ROUTE GIAO DIỆN
-# ==========================================
+# --- API ĐĂNG NHẬP & ĐĂNG KÝ ---
 class LoginRequest(BaseModel):
     email: str
     password: str
@@ -254,13 +203,8 @@ async def api_login(request: LoginRequest):
             "email": request.email,
             "password": request.password
         })
-        return {
-            "status": "success",
-            "message": "Đăng nhập thành công",
-            "access_token": response.session.access_token,
-            "user": response.user.email
-        }
-    except Exception as e:
+        return {"status": "success", "message": "Đăng nhập thành công", "access_token": response.session.access_token, "user": response.user.email}
+    except Exception:
         raise HTTPException(status_code=401, detail="Sai email hoặc mật khẩu!")
 
 @app.get("/login", response_class=HTMLResponse)
@@ -274,11 +218,7 @@ async def api_register(request: LoginRequest):
             "email": request.email,
             "password": request.password
         })
-        return {
-            "status": "success",
-            "message": "Đăng ký thành công",
-            "user": response.user.email
-        }
+        return {"status": "success", "message": "Đăng ký thành công", "user": response.user.email}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
